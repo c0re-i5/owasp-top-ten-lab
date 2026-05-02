@@ -1,0 +1,41 @@
+### A09 — Logging & Monitoring Failures
+
+@host = 127.0.0.1:3000
+
+### 1. Generate noise — 10 wrong logins (intruder-style)
+POST http://{{host}}/a09/login HTTP/1.1
+Host: {{host}}
+Content-Type: application/x-www-form-urlencoded
+
+username=alice&password=wrong-1
+
+### 2. The successful login — the only event the broken logger records
+POST http://{{host}}/a09/login HTTP/1.1
+Host: {{host}}
+Content-Type: application/x-www-form-urlencoded
+
+username=alice&password=password123
+
+### 3. Suspicious large transfer — silently accepted, not logged
+POST http://{{host}}/a09/transfer HTTP/1.1
+Host: {{host}}
+Content-Type: application/json
+
+{"amount": 1000000, "to": "attacker@example.com"}
+
+### 4. Inspect the log — should show ONLY one line: the successful login.
+GET http://{{host}}/a09/log HTTP/1.1
+Host: {{host}}
+
+### 5. Same flow against the patched logger — every event is recorded as JSON.
+POST http://{{host}}/a09/patched/login HTTP/1.1
+Host: {{host}}
+Content-Type: application/x-www-form-urlencoded
+
+username=alice&password=wrong
+
+POST http://{{host}}/a09/patched/transfer HTTP/1.1
+Host: {{host}}
+Content-Type: application/json
+
+{"amount": 1000000, "to": "attacker@example.com"}

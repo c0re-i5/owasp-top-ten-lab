@@ -1,0 +1,104 @@
+{
+  "_comment": "Each challenge presents a code snippet; user identifies the vulnerability before revealing the explanation.",
+  "challenges": [
+    {
+      "id": "CR-A01-1",
+      "category": "A01",
+      "language": "javascript",
+      "title": "User profile fetch",
+      "code": "app.get('/api/profile/:id', requireAuth, async (req, res) => {\n  const user = await db.users.findById(req.params.id);\n  if (!user) return res.status(404).end();\n  res.json(user);\n});",
+      "answer": "**IDOR.** `requireAuth` proves the caller is logged in but not that they own the requested profile. Any authenticated user can read any other user's profile by changing `:id`. Fix: enforce `req.params.id === req.session.userId` (or an admin check), and consider returning 404 — not 403 — to avoid existence disclosure.",
+      "cwe": "CWE-639"
+    },
+    {
+      "id": "CR-A01-2",
+      "category": "A01",
+      "language": "python",
+      "title": "Profile update",
+      "code": "@app.route('/profile', methods=['PATCH'])\n@login_required\ndef update_profile():\n    data = request.get_json()\n    user = User.query.get(current_user.id)\n    for key, value in data.items():\n        setattr(user, key, value)\n    db.session.commit()\n    return jsonify(user.to_dict())",
+      "answer": "**Mass assignment.** The loop trusts every key in the JSON body, so a request with `{\"role\": \"admin\"}` or `{\"is_active\": True}` lets the user escalate. Fix: explicit allow-list — `for key in {'display_name', 'bio', 'avatar_url'} & data.keys(): setattr(user, key, data[key])`. Better: use a schema (marshmallow / pydantic) that rejects unknown fields.",
+      "cwe": "CWE-915"
+    },
+    {
+      "id": "CR-A02-1",
+      "category": "A02",
+      "language": "javascript",
+      "title": "Password reset token",
+      "code": "function generateResetToken(email) {\n  const token = Math.random().toString(36).substring(2);\n  return crypto.createHash('md5').update(email + token).digest('hex');\n}",
+      "answer": "Two crypto failures. **(1)** `Math.random()` is not a CSPRNG — outputs are predictable from a few observations. **(2)** MD5 is broken; even SHA-256 wouldn't help here because the entropy is in the token itself. Fix: `crypto.randomBytes(32).toString('base64url')` and store a hash of it server-side with an expiry.",
+      "cwe": "CWE-330"
+    },
+    {
+      "id": "CR-A02-2",
+      "category": "A02",
+      "language": "python",
+      "title": "JWT verification",
+      "code": "import jwt\n\ndef get_user(token):\n    payload = jwt.decode(token, options={'verify_signature': False})\n    return User.query.get(payload['user_id'])",
+      "answer": "**Signature verification disabled.** Anyone can forge a token by base64-encoding `{\"alg\":\"none\"}.{\"user_id\":1}.`. Fix: `jwt.decode(token, SECRET, algorithms=['HS256'])` — always pin the algorithm list, never accept `none`, and never disable verification 'just for now'.",
+      "cwe": "CWE-347"
+    },
+    {
+      "id": "CR-A03-1",
+      "category": "A03",
+      "language": "javascript",
+      "title": "Search endpoint",
+      "code": "app.get('/search', (req, res) => {\n  const q = req.query.q || '';\n  db.query(`SELECT id, title FROM posts WHERE title LIKE '%${q}%'`, (err, rows) => {\n    if (err) return res.status(500).send(err.message);\n    res.send(`<h1>Results for ${q}</h1>` + rows.map(r => `<li>${r.title}</li>`).join(''));\n  });\n});",
+      "answer": "Three for the price of one. **(1) SQL injection** via string interpolation into the query. **(2) Reflected XSS** via `${q}` echoed into HTML. **(3) Stored XSS** if any `r.title` was attacker-controlled at insert time. **(4) Verbose error** leaks DB internals on failure. Fix: parameterise (`?` placeholder), HTML-encode on output (template engine with auto-escaping), generic error message.",
+      "cwe": "CWE-89, CWE-79"
+    },
+    {
+      "id": "CR-A03-2",
+      "category": "A03",
+      "language": "python",
+      "title": "Network ping utility",
+      "code": "import os\n\n@app.route('/ping')\ndef ping():\n    host = request.args.get('host', '')\n    output = os.popen(f'ping -c 1 {host}').read()\n    return f'<pre>{output}</pre>'",
+      "answer": "**Command injection.** `host=8.8.8.8; cat /etc/passwd` runs both. Fix: never pass user input to a shell. Use `subprocess.run(['ping', '-c', '1', host], capture_output=True, text=True, timeout=2)` (no `shell=True`), and validate `host` against a strict regex (`^[a-zA-Z0-9.\\-]+$` or, better, parse as IP/hostname). Output is also un-escaped HTML — second issue.",
+      "cwe": "CWE-78"
+    },
+    {
+      "id": "CR-A04-1",
+      "category": "A04",
+      "language": "javascript",
+      "title": "Voucher redemption",
+      "code": "app.post('/redeem', requireAuth, async (req, res) => {\n  const { code } = req.body;\n  const voucher = await db.vouchers.findOne({ code });\n  if (!voucher || voucher.used) return res.status(400).json({ error: 'invalid' });\n  await db.users.update(req.user.id, { $inc: { balance: voucher.amount } });\n  await db.vouchers.update(voucher.id, { used: true });\n  res.json({ ok: true });\n});",
+      "answer": "**Design flaw: race condition (TOCTOU).** Between the `findOne` check and the `update` to `used: true`, two concurrent requests both see `used: false` and both credit the balance. Classic 'double-spend'. Fix: atomic conditional update — `db.vouchers.findOneAndUpdate({code, used: false}, {$set: {used: true}})` and only credit if it returned a document. Or use a transaction with row-level locks.",
+      "cwe": "CWE-367"
+    },
+    {
+      "id": "CR-A05-1",
+      "category": "A05",
+      "language": "javascript",
+      "title": "Express error handler",
+      "code": "app.use((err, req, res, next) => {\n  res.status(500).json({\n    error: err.message,\n    stack: err.stack,\n    request: { headers: req.headers, body: req.body }\n  });\n});",
+      "answer": "**Information disclosure via verbose errors.** Stack traces expose file paths, framework versions, and code structure; echoing headers leaks tokens (`Authorization`, `Cookie`); echoing the body can leak credentials from a failing login. Fix: log internally with a request ID, return `{error: 'internal', requestId}` to the client. Disable stack traces outside development.",
+      "cwe": "CWE-209"
+    },
+    {
+      "id": "CR-A07-1",
+      "category": "A07",
+      "language": "python",
+      "title": "Login endpoint",
+      "code": "@app.route('/login', methods=['POST'])\ndef login():\n    user = User.query.filter_by(email=request.form['email']).first()\n    if not user:\n        return 'No such user', 401\n    if user.password != request.form['password']:\n        return 'Wrong password', 401\n    session['user_id'] = user.id\n    return redirect('/')",
+      "answer": "Multiple A07 failures. **(1)** Username enumeration via differing error messages. **(2)** Plain-text password comparison — implies plain-text storage. **(3)** Non-constant-time comparison enables timing oracles. **(4)** No rate limit. **(5)** Session ID not regenerated post-login (fixation). Fix: bcrypt verify, single 'invalid credentials' message, `session.regenerate()`, per-account + per-IP rate limit, MFA.",
+      "cwe": "CWE-287, CWE-307, CWE-384"
+    },
+    {
+      "id": "CR-A08-1",
+      "category": "A08",
+      "language": "python",
+      "title": "Config import",
+      "code": "import pickle, base64\n\n@app.route('/import-config', methods=['POST'])\ndef import_config():\n    blob = base64.b64decode(request.form['config'])\n    config = pickle.loads(blob)\n    apply_config(config)\n    return 'ok'",
+      "answer": "**Insecure deserialisation → RCE.** Any pickle payload with a custom `__reduce__` runs arbitrary code on load. `import pickle, os; pickle.dumps(type('x',(),{'__reduce__':lambda s:(os.system,('id',))})())` — base64 the result, post it, you have command execution. Fix: use JSON. If you must accept pickle, HMAC-sign the blob with a server secret and verify before loading; even then, pickle remains risky.",
+      "cwe": "CWE-502"
+    },
+    {
+      "id": "CR-A10-1",
+      "category": "A10",
+      "language": "javascript",
+      "title": "Link preview fetcher",
+      "code": "const fetch = require('node-fetch');\n\napp.get('/preview', async (req, res) => {\n  const url = req.query.url;\n  if (url.startsWith('http://') || url.startsWith('https://')) {\n    const r = await fetch(url);\n    res.send(await r.text());\n  } else {\n    res.status(400).end();\n  }\n});",
+      "answer": "**SSRF.** Scheme check is meaningless — `http://169.254.169.254/latest/meta-data/iam/security-credentials/` happily fetches AWS IMDS creds. Also follows redirects by default (a public-looking URL can redirect to IMDS). Fix: parse the URL, resolve hostname to IP, reject loopback/private/link-local/CGNAT (and IPv6 equivalents), connect to the resolved IP with `Host` header set, set `redirect: 'manual'` and re-validate any redirect, set strict timeout and response-size limit.",
+      "cwe": "CWE-918"
+    }
+  ]
+}

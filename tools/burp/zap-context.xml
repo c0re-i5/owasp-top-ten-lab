@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  ZAP context for the OWASP Top 10 lab.
+  Import via: File -> Import Context...
+  Scope is restricted to the local lab ports; /patched/ paths are excluded
+  from active scans because they are reference implementations, not targets.
+-->
+<configuration>
+  <context>
+    <name>owasp-top-ten-lab</name>
+    <inscope>true</inscope>
+    <incregexes>http://(127\.0\.0\.1|localhost):(3000|5000|8080)/.*</incregexes>
+    <excregexes>.*/patched/.*</excregexes>
+    <urlparser>
+      <class>org.zaproxy.zap.model.StandardParameterParser</class>
+      <config>{"kvps":"&amp;","kvs":"=","struct":[]}</config>
+    </urlparser>
+    <postparser>
+      <class>org.zaproxy.zap.model.StandardParameterParser</class>
+      <config>{"kvps":"&amp;","kvs":"=","struct":[]}</config>
+    </postparser>
+    <authentication>
+      <type>2</type>
+      <strategy>EACH_RESP</strategy>
+      <pollurl/>
+      <pollfreq>60</pollfreq>
+      <pollunits>REQUESTS</pollunits>
+      <form>
+        <loginurl>http://127.0.0.1:3000/a01/login</loginurl>
+        <loginbody>username={%username%}&amp;password={%password%}</loginbody>
+        <loginpageurl>http://127.0.0.1:3000/a01/</loginpageurl>
+      </form>
+      <loggedin>Welcome|alice|bob|admin</loggedin>
+      <loggedout>Login first|401</loggedout>
+    </authentication>
+    <users>
+      <user>alice;true;YWxpY2U=;2;username~alice~`~password~password123~</user>
+      <user>admin;true;YWRtaW4=;2;username~admin~`~password~admin~</user>
+    </users>
+  </context>
+</configuration>

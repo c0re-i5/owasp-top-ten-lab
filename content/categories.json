@@ -1,0 +1,115 @@
+{
+  "version": "2021",
+  "categories": [
+    {
+      "id": "A01",
+      "title": "Broken Access Control",
+      "summary": "Restrictions on what authenticated users are allowed to do are not properly enforced.",
+      "cwe": ["CWE-22", "CWE-284", "CWE-285", "CWE-639"],
+      "labStatus": "full",
+      "endpoints": {
+        "node": "http://localhost:3000/a01",
+        "python": "http://localhost:5000/a01"
+      }
+    },
+    {
+      "id": "A02",
+      "title": "Cryptographic Failures",
+      "summary": "Failures related to cryptography that often lead to exposure of sensitive data.",
+      "cwe": ["CWE-259", "CWE-327", "CWE-331"],
+      "labStatus": "full",
+      "endpoints": {
+        "node": "http://localhost:3000/a02",
+        "python": "http://localhost:5000/a02"
+      }
+    },
+    {
+      "id": "A03",
+      "title": "Injection",
+      "summary": "User-supplied data is not validated, filtered, or sanitised; includes SQLi, XSS, command injection.",
+      "cwe": ["CWE-79", "CWE-89", "CWE-77"],
+      "labStatus": "full",
+      "endpoints": {
+        "node": "http://localhost:3000/a03",
+        "python": "http://localhost:5000/a03"
+      }
+    },
+    {
+      "id": "A04",
+      "title": "Insecure Design",
+      "summary": "Risks from missing or ineffective control design, not implementation bugs.",
+      "cwe": ["CWE-209", "CWE-256", "CWE-501"],
+      "labStatus": "full",
+      "endpoints": {
+        "node": "http://localhost:3000/a04",
+        "python": "http://localhost:5000/a04"
+      }
+    },
+    {
+      "id": "A05",
+      "title": "Security Misconfiguration",
+      "summary": "Default accounts, verbose errors, missing headers, unnecessary features enabled.",
+      "cwe": ["CWE-16", "CWE-611"],
+      "labStatus": "full",
+      "endpoints": {
+        "node": "http://localhost:3000/a05",
+        "python": "http://localhost:5000/a05"
+      }
+    },
+    {
+      "id": "A06",
+      "title": "Vulnerable & Outdated Components",
+      "summary": "Using libraries with known CVEs, unsupported versions, or unpatched systems.",
+      "cwe": ["CWE-1104"],
+      "labStatus": "full",
+      "endpoints": {
+        "node": "http://localhost:3000/a06",
+        "python": "http://localhost:5000/a06"
+      }
+    },
+    {
+      "id": "A07",
+      "title": "Identification & Authentication Failures",
+      "summary": "Weak credential management, missing MFA, session fixation, predictable tokens.",
+      "cwe": ["CWE-287", "CWE-384"],
+      "labStatus": "full",
+      "endpoints": {
+        "node": "http://localhost:3000/a07",
+        "python": "http://localhost:5000/a07"
+      }
+    },
+    {
+      "id": "A08",
+      "title": "Software & Data Integrity Failures",
+      "summary": "Insecure deserialisation, unsigned updates, untrusted CI/CD pipelines.",
+      "cwe": ["CWE-502", "CWE-829"],
+      "labStatus": "full",
+      "endpoints": {
+        "node": "http://localhost:3000/a08",
+        "python": "http://localhost:5000/a08"
+      }
+    },
+    {
+      "id": "A09",
+      "title": "Security Logging & Monitoring Failures",
+      "summary": "Insufficient logging makes detection, escalation, and forensics impossible.",
+      "cwe": ["CWE-778", "CWE-117"],
+      "labStatus": "full",
+      "endpoints": {
+        "node": "http://localhost:3000/a09",
+        "python": "http://localhost:5000/a09"
+      }
+    },
+    {
+      "id": "A10",
+      "title": "Server-Side Request Forgery (SSRF)",
+      "summary": "Server fetches a URL supplied by an attacker without validating the destination.",
+      "cwe": ["CWE-918"],
+      "labStatus": "full",
+      "endpoints": {
+        "node": "http://localhost:3000/a10",
+        "python": "http://localhost:5000/a10"
+      }
+    }
+  ]
+}

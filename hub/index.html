@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>OWASP Top 10 — Interactive Lab</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header>
+    <h1>OWASP Top 10 <span class="year">(2021)</span></h1>
+    <p class="tagline">Local-only educational lab. Read <a href="https://owasp.org/Top10/" target="_blank" rel="noopener">SAFETY.md</a> before exposing anything.</p>
+    <nav>
+      <button class="tab active" data-view="categories">Categories</button>
+      <button class="tab" data-view="flashcards">Flashcards</button>
+      <button class="tab" data-view="codereview">Code Review</button>
+      <button class="tab" data-view="export">Export</button>
+    </nav>
+  </header>
+
+  <main>
+    <section id="view-categories" class="view active">
+      <div id="category-list" class="grid"></div>
+      <article id="explainer" hidden>
+        <button class="back" data-back>← Back to categories</button>
+        <div class="lab-links">
+          <a id="lab-node" target="_blank" rel="noopener">Open Node lab ↗</a>
+          <a id="lab-python" target="_blank" rel="noopener">Open Python lab ↗</a>
+        </div>
+        <div id="explainer-content" class="md"></div>
+        <label class="complete-toggle">
+          <input type="checkbox" id="complete-checkbox" />
+          <span>Mark this category as studied</span>
+        </label>
+      </article>
+    </section>
+
+    <section id="view-flashcards" class="view">
+      <div class="filters">
+        <label>Filter:
+          <select id="card-filter"><option value="">All categories</option></select>
+        </label>
+        <button id="card-shuffle">Shuffle</button>
+        <span class="counter"><span id="card-pos">0</span> / <span id="card-total">0</span></span>
+      </div>
+      <div class="card" id="flashcard">
+        <div class="card-cat" id="card-cat"></div>
+        <div class="card-q" id="card-q">Loading…</div>
+        <div class="card-a" id="card-a" hidden></div>
+        <div class="card-controls">
+          <button id="card-flip">Show answer</button>
+          <button id="card-prev">← Prev</button>
+          <button id="card-next">Next →</button>
+        </div>
+        <div class="card-rate" hidden id="card-rate">
+          <span>How well did you know it?</span>
+          <button data-rate="hard">Hard</button>
+          <button data-rate="ok">OK</button>
+          <button data-rate="easy">Easy</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="view-codereview" class="view">
+      <div class="filters">
+        <label>Filter:
+          <select id="cr-filter"><option value="">All categories</option></select>
+        </label>
+        <span class="counter"><span id="cr-pos">0</span> / <span id="cr-total">0</span></span>
+      </div>
+      <article class="cr-card">
+        <header>
+          <span id="cr-cat" class="cr-cat"></span>
+          <h3 id="cr-title">Loading…</h3>
+        </header>
+        <pre><code id="cr-code"></code></pre>
+        <textarea id="cr-guess" placeholder="What's wrong with this code? (Type your answer before revealing.)"></textarea>
+        <div class="cr-controls">
+          <button id="cr-reveal">Reveal answer</button>
+          <button id="cr-prev">← Prev</button>
+          <button id="cr-next">Next →</button>
+        </div>
+        <div id="cr-answer" class="md" hidden></div>
+      </article>
+    </section>
+
+    <section id="view-export" class="view">
+      <h2>Export your study notes</h2>
+      <p>Export progress, flashcard scores, and a printable cheat-sheet of all explainers.</p>
+      <div class="export-buttons">
+        <button id="export-progress">Download progress JSON</button>
+        <button id="export-cheatsheet">Download cheat-sheet (Markdown)</button>
+        <button id="reset-progress" class="danger">Reset all local progress</button>
+      </div>
+      <h3>Current progress</h3>
+      <pre id="progress-preview"></pre>
+    </section>
+  </main>
+
+  <footer>
+    <span>OWASP Top 10 lab · runs locally · <a href="https://owasp.org/Top10/" target="_blank" rel="noopener">owasp.org/Top10</a></span>
+  </footer>
+
+  <script src="app.js" type="module"></script>
+</body>
+</html>
